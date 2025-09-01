@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>app90-message-split</title>
+  <style>
+    body {
+      font-family: 'Helvetica Neue', sans-serif;
+      background: #f0f9f6;
+      margin: 0;
+      padding: 40px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .card {
+      background: #fff;
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      width: 400px;
+    }
+
+    h1 {
+      font-size: 20px;
+      margin-bottom: 12px;
+      text-align: center;
+      color: #2a5934;
+    }
+
+    p.desc {
+      font-size: 14px;
+      color: #555;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #4caf8f;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #3e927b;
+    }
+
+    .message-box {
+      margin-top: 16px;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .success {
+      background: #e6f9f0;
+      color: #2d6a4f;
+      border: 1px solid #95d5b2;
+    }
+
+    .error {
+      background: #ffe8e8;
+      color: #a4161a;
+      border: 1px solid #e63946;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>app90-message-split ✨</h1>
+    <p class="desc">入力をチェックして、成功とエラーを別エリアに表示します。</p>
+
+    <input id="nameInput" type="text" placeholder="名前を入力" />
+    <input id="ageInput" type="text" placeholder="年齢を入力 (数値)" />
+    <button id="btn">実行</button>
+
+    <!-- 成功メッセージ表示エリア -->
+    <div id="success" class="message-box success" style="display:none;"></div>
+
+    <!-- エラーメッセージ表示エリア -->
+    <div id="error" class="message-box error" style="display:none;"></div>
+  </div>
+
+  <script>
+    // ==================================================
+    // app90-message-split / script.js
+    // 学習目的：
+    // 成功メッセージとエラーメッセージを
+    // それぞれ別のエリアに表示する
+    // ==================================================
+
+    /*---- DOM参照 ---------------------------*/
+    const nameInputEl = document.getElementById('nameInput');
+    const ageInputEl = document.getElementById('ageInput');
+    const btnEl = document.getElementById('btn');
+    const successEl = document.getElementById('success');
+    const errorEl = document.getElementById('error');
+
+    /*---- 関数定義（チェック処理） ---------------------------*/
+    // TODO: 名前と年齢をチェックして、エラーメッセージ or 成功メッセージを返す
+    const checkFunc = (checkNameValue, checkAgeValue) => {
+      if (checkNameValue === '') {
+        if (checkAgeValue === '') {
+          // 名前なし / 年齢なし
+          return "⚠️ 名前と年齢を入力してください。";
+        } else if (isNaN(Number(checkAgeValue))) {
+          // 名前なし / 年齢エラー
+          return "⚠️ 名前と年齢を入力してください。年齢は数値で！";
+        } else {
+          // 名前なし / 年齢有り
+          return "⚠️ 名前を入力してください。";
+        }
+      } else {
+        if (checkAgeValue === '') {
+          // 名前有り / 年齢なし
+          return "⚠️ 年齢を入力してください。";
+        } else if (isNaN(Number(checkAgeValue))) {
+          // 名前有り / 年齢エラー
+          return "⚠️ 年齢を数値で入力してください。";
+        } else {
+          return `🎉 名前は【${checkNameValue}】さん、年齢は【${checkAgeValue}】歳ですね。`;
+        }
+      }
+    };
+
+    /*---- メイン処理 ---------------------------*/
+    const mainFunc = () => {
+      // 1. 入力値を取得
+      const nameInputValue = nameInputEl.value;
+      const ageInputValue = ageInputEl.value;
+
+      // 2. チェック関数を呼ぶ
+      const mainValue = checkFunc(nameInputValue, ageInputValue);
+
+      // いったん両方のボックスを再表示
+      successEl.textContent = "";
+      errorEl.textContent = "";
+      successEl.classList.remove('success');
+      errorEl.classList.remove('error');
+      successEl.style.display = "none";
+      errorEl.style.display = "none";
+
+      // 3. 成功とエラーでエリアを切り替える
+      if (mainValue.startsWith("⚠️")) {
+        // エラー表示
+        errorEl.textContent = mainValue;
+        errorEl.classList.add('error');
+        errorEl.style.display = "block";
+
+        successEl.textContent = "";
+        successEl.classList.remove('success');
+        successEl.style.display = "none";
+
+      } else {
+        // 成功表示
+        successEl.textContent = mainValue;
+        successEl.classList.add('success');
+        successEl.style.display = "block";
+
+        errorEl.textContent = "";
+        errorEl.classList.remove('error');
+        errorEl.style.display = "none";
+      }
+    };
+
+    /*---- イベント登録 ---------------------------*/
+    // TODO: ボタンが押されたらメイン処理を実行する
+    btnEl.addEventListener('click', () => {
+      mainFunc();
+    });
+  </script>
+</body>
+</html>
